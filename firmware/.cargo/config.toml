@@ -1,0 +1,26 @@
+# Only applies when cargo runs from `firmware/`: the host tests of `core/` are not
+# affected. Runtime options of the esp-* crates are in `esp-config.toml`.
+include = ["esp-config.toml"]
+
+[target.xtensa-esp32s3-none-elf]
+# `cargo run --release` flashes with the project partition table, then opens the
+# monitor. Unattended runs use `--non-interactive` (see the README).
+runner = "espflash flash --chip esp32s3 --partition-table ../partitions.csv --log-format defmt --monitor"
+
+[build]
+target    = "xtensa-esp32s3-none-elf"
+rustflags = ["-C", "link-arg=-nostartfiles"]
+
+[unstable]
+build-std = ["alloc", "core"]
+
+# smoltcp compile-time limits (read by its build script). The defaults are too small
+# for DHCPv4 + IPv6: with 2 addresses, IPv4 + one SLAAC address leave no room for the
+# link-local, which embassy-net then fails to add silently, and smoltcp unwraps the
+# link-local when it sends a Router Solicitation (a panic).
+[env]
+SMOLTCP_IFACE_MAX_ADDR_COUNT            = "5"   # IPv4, IPv6 link-local, SLAAC (default 2)
+SMOLTCP_IFACE_MAX_PREFIX_COUNT          = "2"   # SLAAC prefixes (default 1)
+SMOLTCP_IFACE_MAX_MULTICAST_GROUP_COUNT = "8"   # default 4
+SMOLTCP_IFACE_NEIGHBOR_CACHE_COUNT      = "16"  # default 8
+SMOLTCP_IFACE_MAX_ROUTE_COUNT           = "4"   # DHCP + SLAAC default routes (default 2)

@@ -1,0 +1,3 @@
+# Runtime configuration of the esp-* crates (read at build time through `esp-config`).
+[env]
+DEFMT_LOG = "info"

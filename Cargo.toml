@@ -1,0 +1,38 @@
+# alpstuga-rust-bridge — Cargo workspace (the crates keep the short name alpstuga-bridge).
+#
+# Two members, two targets:
+# - `firmware/` builds for `xtensa-esp32s3-none-elf` with the `esp` toolchain (see
+#   `firmware/rust-toolchain.toml` and `firmware/.cargo/config.toml`). Build it from
+#   inside `firmware/`.
+# - `core/` is pure `no_std` logic (parsers, framing, state machines). It has no
+#   hardware dependency and is tested on the host with `cargo test`.
+#
+# `default-members` only lists `core`, so `cargo test` at the workspace root runs the
+# host tests and never tries to build the firmware for the host.
+[workspace]
+resolver        = "3"
+members         = ["core", "firmware", "vendor/embassy-net-wiznet"]
+default-members = ["core"]
+
+[workspace.package]
+edition      = "2024"
+rust-version = "1.100"
+license      = "MIT OR Apache-2.0"
+repository   = "https://github.com/SamuelBagattin/alpstuga-rust-bridge"
+version      = "0.1.0"
+
+# Profiles live here because Cargo only reads them from the workspace root.
+[profile.dev]
+# The default debug profile is too slow and too big for a microcontroller.
+opt-level = "s"
+
+[profile.release]
+codegen-units = 1
+debug         = 2     # symbols stay in the ELF (not in flash): defmt and backtraces need them
+lto           = "fat"
+opt-level     = "s"
+
+# esp-radio's timing-sensitive glue around the precompiled BLE controller wants speed
+# (its documentation asks for opt-level 2 or 3).
+[profile.release.package.esp-radio]
+opt-level = 3

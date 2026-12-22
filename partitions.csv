@@ -1,0 +1,20 @@
+# alpstuga-rust-bridge partition table (8 MB flash).
+#
+# The first five entries are byte-for-byte those of the C firmware (ESP-IDF + esp-matter,
+# unpublished; its partitions_br.csv), so flashing this firmware leaves the C firmware's data in place:
+#   nvs      0x9000   its Matter fabric (CHIP_KVS) and its Thread dataset (secrets)
+#   rcp_fw   0x2FE000 the ESP32-H2 RCP image used by its automatic RCP update
+#   paa_cert 0x394000 the 74 production PAA certificates (SPIFFS)
+# espflash only writes the bootloader, this table and the app; it erases nothing else.
+# Stage R0 reads none of these. Later stages may import from them (see docs/PLAN.md).
+#
+# Name,      Type, SubType,   Offset,   Size,  Flags
+nvs,         data, nvs,       0x9000,   0x6000,
+phy_init,    data, phy,       0xF000,   0x1000,
+factory,     app,  factory,   0x10000,  3000K,
+rcp_fw,      data, spiffs,    0x2FE000, 600K,
+paa_cert,    data, spiffs,    0x394000, 256K,
+# Project data, after the C firmware's last partition (ends at 0x3D4000).
+# Reserved now so that later stages never have to move anything.
+bridge_ot,   data, undefined, 0x3D4000, 64K,
+bridge_kv,   data, undefined, 0x3E4000, 64K,

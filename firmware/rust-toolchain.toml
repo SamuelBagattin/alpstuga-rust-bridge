@@ -1,0 +1,4 @@
+# Xtensa needs Espressif's Rust fork, installed by espup (`espup install --targets esp32s3`).
+# Pinned build: rust-build v1.100.0.0 (2026-11-10), installed with espup 0.19.0.
+[toolchain]
+channel = "esp"

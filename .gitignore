@@ -1,0 +1,8 @@
+target/
+**/*.rs.bk
+**/.DS_Store
+# Serial captures can contain identifiers; keep them out of git.
+logs/
+# Python bytecode of tools/.
+__pycache__/
+*.pyc

@@ -1,0 +1,106 @@
+# alpstuga-rust-bridge — continuous integration.
+#
+# Two jobs, no hardware:
+# - `core`: host tests and clippy of `core/` (pure no_std logic) on stable Rust;
+# - `firmware`: builds the ESP32-S3 firmware with Espressif's Xtensa toolchain, installed
+#   by espup at the versions the README pins.
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  # Host Rust for `core/` (README: stable >= 1.100).
+  HOST_RUST: "1.100.1"
+  # Pinned in the README "Build, test, flash" table.
+  ESPUP_VERSION: "0.19.0"
+  ESP_TOOLCHAIN_VERSION: "1.100.0.0"
+  ESP_GCC_VERSION: "16.1.0_20260609"
+
+jobs:
+  core:
+    name: core (host tests, clippy)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install Rust ${{ env.HOST_RUST }}
+        # As the default toolchain (not a directory override), so that
+        # `firmware/rust-toolchain.toml` would still win inside `firmware/`.
+        run: |
+          rustup toolchain install "$HOST_RUST" --profile minimal --component clippy
+          rustup default "$HOST_RUST"
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ". -> target"
+          key: core
+
+      # `default-members = ["core"]`: the workspace root never builds the firmware for
+      # the host.
+      - name: Host tests
+        run: cargo test --locked
+
+      - name: Clippy
+        run: cargo clippy --locked -p alpstuga-bridge-core --all-targets -- -D warnings
+
+      - name: Clippy (defmt feature, as the firmware builds it)
+        run: cargo clippy --locked -p alpstuga-bridge-core --features defmt -- -D warnings
+
+  firmware:
+    name: firmware (xtensa-esp32s3-none-elf, release)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      # espup downloads from GitHub releases; a token avoids the anonymous rate limit.
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Cache espup
+        id: espup-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cargo/bin/espup
+          key: espup-${{ runner.os }}-${{ env.ESPUP_VERSION }}
+
+      - name: Install espup ${{ env.ESPUP_VERSION }}
+        if: steps.espup-cache.outputs.cache-hit != 'true'
+        run: cargo install espup --locked --version "$ESPUP_VERSION"
+
+      # The `esp` toolchain (Rust fork with rust-src for build-std, Xtensa LLVM/libclang
+      # for bindgen) and the xtensa-esp-elf GCC (linker, and compiler of OpenThread's C
+      # sources through CMake).
+      - name: Install the Xtensa toolchain
+        run: |
+          espup install \
+            --targets esp32s3 \
+            --toolchain-version "$ESP_TOOLCHAIN_VERSION" \
+            --crosstool-toolchain-version "$ESP_GCC_VERSION" \
+            --export-file "$HOME/export-esp.sh"
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ". -> target"
+          key: firmware-${{ env.ESP_TOOLCHAIN_VERSION }}
+
+      # `firmware/rust-toolchain.toml` selects the `esp` channel and
+      # `firmware/.cargo/config.toml` the target and build-std; both apply only from
+      # inside `firmware/`. CMake and make (for OpenThread) come with the runner image.
+      - name: Build the firmware
+        working-directory: firmware
+        run: |
+          . "$HOME/export-esp.sh"
+          rustc --version
+          cargo build --release --locked
