@@ -244,7 +244,7 @@ All times are `embassy_time::Instant::now().as_millis()`.
   1.100.0.0 --crosstool-toolchain-version 16.1.0_20260609`, then `cargo build --release
   --locked` from `firmware/` with the export file sourced.
 
-Checked by reading and with `actionlint`; at publication it had not run on GitHub yet.
+Checked by reading and with `actionlint`; it now runs on GitHub on every push.
 The `/metrics` tests use the `prometheus-parse` crate (dev-dependency, Apache-2.0) and a
 strict line-by-line reader of the text format written for the tests; `promtool` was not
 available on the Mac.

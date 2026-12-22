@@ -1,8 +1,8 @@
 //! Wired Ethernet (W5500 over SPI2), DHCPv4, IPv6 link-local + SLAAC, link supervision.
 //!
 //! Tasks:
-//! - `eth_runner`: the W5500 driver (vendored embassy-net-wiznet, see
-//!   `vendor/embassy-net-wiznet/PATCHES.md`);
+//! - `eth_runner`: the W5500 driver (embassy-net-wiznet 0.3.0 with fixes, from a fork
+//!   branch pinned by revision: see `docs/w5500-driver.md`);
 //! - `net_runner`: the embassy-net (smoltcp) stack;
 //! - `supervise`: samples the PHY twice a second, feeds `core::eth::LinkMonitor` and
 //!   logs link, DHCP and IPv6 address changes.
@@ -153,7 +153,7 @@ pub async fn start(spawner: Spawner, pins: EthPins, seed: u64) -> Stack<'static>
     );
     // `new` consumes the SPI device: retry by rebuilding is not possible, so a failure
     // here is reported and the network stays down (the rest of the firmware runs on).
-    let (device, runner) = match embassy_net_wiznet::new(mac, MAC_FILTER, state, spi_dev, int, rst).await {
+    let (device, runner) = match embassy_net_wiznet::new_with_mac_filter(mac, MAC_FILTER, state, spi_dev, int, rst).await {
         Ok(v) => v,
         Err(e) => {
             error!("eth: W5500 init failed: {}; network disabled", defmt::Debug2Format(&e));

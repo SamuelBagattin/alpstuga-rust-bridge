@@ -32,8 +32,9 @@ esp-println   = { version = "=0.19.0", features = ["defmt-espflash", "esp32s3"] 
 esp-backtrace = { version = "=0.21.0", features = ["custom-halt", "defmt", "esp32s3", "panic-handler"] }
 
 # --- Network (stage R1): W5500 Ethernet, embassy-net (smoltcp), HTTP ------------
-# Vendored and patched W5500 driver (vendor/embassy-net-wiznet/PATCHES.md).
-embassy-net-wiznet = { path = "../vendor/embassy-net-wiznet", features = ["defmt"] }
+# W5500 driver: embassy-net-wiznet 0.3.0 with the fixes this board needs, on a branch of
+# an embassy fork, pinned by revision (docs/w5500-driver.md).
+embassy-net-wiznet = { git = "https://github.com/SamuelBagattin/embassy", rev = "43a26fb117b3f282e8fc2e86966983b63d846590", features = ["defmt"] }
 embassy-net = { version = "=0.9.1", features = [
     "defmt",
     "medium-ethernet",

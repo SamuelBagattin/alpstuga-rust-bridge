@@ -29,7 +29,7 @@ the bar for each stage.
 | Stage | Exit criterion (on the board) | Main crates | Risk |
 |---|---|---|---|
 | **R0** ✅ | Boot banner, heartbeat, PSRAM tested, H2 reset and Spinel version read | esp-hal 1.3.0, esp-rtos 0.5.0, defmt 1.2.0 | done |
-| **R1** ✅ | DHCP lease on the W5500, `GET /health` answers from the Mac, link loss and return survive | embassy-net 0.9.1, embassy-net-wiznet 0.3.0 (vendored), picoserve 0.21.0 | done |
+| **R1** ✅ | DHCP lease on the W5500, `GET /health` answers from the Mac, link loss and return survive | embassy-net 0.9.1, embassy-net-wiznet 0.3.0 (patched; a fork branch since R7), picoserve 0.21.0 | done |
 | **R2** ✅ | Thread leader on channel 25 through the H2, network survives reboots, SRP server running | openthread 0.5.0 (`rcp`, `ftd`, `srp-server`…) | done |
 | **R3** ✅ | BLE connection to the ALPSTUGA, BTP session, PASE established | esp-radio 1.0.0-rc.0, trouble-host 0.8.0, rs-matter 0.5.1 | done |
 | **R4** ✅ | ALPSTUGA commissioned onto our Thread network and fabric, attestation verified, CASE session over Thread | rs-matter-cert, our verifier, our SRP server | done |
@@ -109,7 +109,8 @@ Proved on the board from serial captures and from the Mac (excerpts in the READM
   smoltcp's SLAAC state on link up (none is public in smoltcp 0.13.1 / embassy-net
   0.9.1): a candidate for R2, where Thread also depends on IPv6.
 
-**What the board taught us** (all in `vendor/embassy-net-wiznet/PATCHES.md`):
+**What the board taught us** (all in [w5500-driver.md](w5500-driver.md); at the time,
+`vendor/embassy-net-wiznet/PATCHES.md`):
 
 - **The MAC filter is not a problem.** With upstream's `Sn_MR = 0x84` (MFEN) the
   W5500 passes IP multicast: router advertisements arrive, `ping6 ff02::1` is answered,
@@ -160,7 +161,8 @@ Proved on the board from serial captures and from the Mac (excerpts in the READM
   network buffers are statics (W5500 channel 4 + 4 × 1514 B, DMA 2 × 1536 B, 3 HTTP
   tasks × 3.5 KiB).
 - The W5500 driver is vendored: any upstream fix must be ported by hand; the list of
-  what was taken from embassy `main` and what was not is in `PATCHES.md`.
+  what was taken from embassy `main` and what was not is in `PATCHES.md`. (Since R7 the
+  driver is a branch of an Embassy fork, pinned by revision: [w5500-driver.md](w5500-driver.md).)
 - `GET /health` is the place to add the Thread status (role, channel, dataset
   fingerprint) in R2; its JSON is written by `core::health` with host tests.
 
@@ -932,13 +934,15 @@ Core host tests: 154 (R4's 99, the core modules' 49, and 6 for `core::report`).
   dashboard (`docs/grafana/`).
 - **Redaction:** addresses and network identifiers in every doc and capture were
   replaced with documentation values (RFC 5737, RFC 3849, OpenThread's example values).
-- **Licences:** `THIRD-PARTY-NOTICES.md`; embassy's licence files and `NOTICE.md` next to
-  the vendored `embassy-net-wiznet`; connectedhomeip's `NOTICE` next to its test
+- **Licences:** `THIRD-PARTY-NOTICES.md`; connectedhomeip's `NOTICE` next to its test
   material; provenance of the PAA certificates in `paa/README.md`.
+- **No third-party code in the repository:** the patched W5500 driver moved from
+  `vendor/` to a branch of an Embassy fork, with one commit per fix, used as a git
+  dependency pinned by revision ([w5500-driver.md](w5500-driver.md)).
 - **CI:** `actionlint` clean; the workflow's commands run locally (host tests, both
   clippy runs, the firmware release build), also in a standalone export candidate.
   `firmware/build.rs` no longer assumes the repository layout for its rerun paths.
-  The workflow had not run on GitHub yet at publication.
+  On GitHub it runs on every push; its first run there passed both jobs.
 - **Publication:** the public repository starts from one fresh commit of this
   directory, audited for secrets and personal data first; the development history
   before it is summarised in this plan and in [development-log.md](development-log.md).
@@ -962,8 +966,7 @@ uninterrupted hour; it was judged sufficient. Final numbers, from Prometheus:
 - The same data feeds the Grafana dashboard shipped in `docs/grafana/`; its screenshot
   in the README covers a 33-minute stretch with no restart.
 
-**Open after publication:** a first CI run on GitHub, and builds from a fresh clone by
-other people (reports welcome).
+**Open after publication:** builds from a fresh clone by other people (reports welcome).
 
 ## Cross-cutting
 

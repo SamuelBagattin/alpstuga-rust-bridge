@@ -1196,7 +1196,8 @@ dependencies = [
 
 [[package]]
 name = "embassy-net-wiznet"
-version = "0.3.0+alpstuga.1"
+version = "0.3.0"
+source = "git+https://github.com/SamuelBagattin/embassy?rev=43a26fb117b3f282e8fc2e86966983b63d846590#43a26fb117b3f282e8fc2e86966983b63d846590"
 dependencies = [
  "defmt 1.2.0",
  "embassy-futures",

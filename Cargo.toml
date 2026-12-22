@@ -11,7 +11,7 @@
 # host tests and never tries to build the firmware for the host.
 [workspace]
 resolver        = "3"
-members         = ["core", "firmware", "vendor/embassy-net-wiznet"]
+members         = ["core", "firmware"]
 default-members = ["core"]
 
 [workspace.package]

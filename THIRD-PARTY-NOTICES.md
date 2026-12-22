@@ -6,16 +6,7 @@ of the main dependencies. It is a summary, not legal advice.
 
 ## Included in this repository
 
-### `vendor/embassy-net-wiznet/`: embassy-net-wiznet 0.3.0, modified
-
-From the [Embassy project](https://github.com/embassy-rs/embassy) (directory
-`embassy-net-wiznet`), published on crates.io as version 0.3.0.
-
-- Licence: MIT OR Apache-2.0, `Copyright (c) Embassy project contributors`.
-- The licence texts and Embassy's `NOTICE.md` are copied next to the code:
-  `vendor/embassy-net-wiznet/LICENSE-MIT`, `LICENSE-APACHE`, `NOTICE.md`.
-- **Modified by this project**: reduced to the W5500 and patched. Every change, with the
-  upstream fixes it backports, is listed in `vendor/embassy-net-wiznet/PATCHES.md`.
+The repository contains no third-party source code. It does contain the data below.
 
 ### `paa/`: production PAA certificates
 
@@ -48,6 +39,7 @@ no copyleft-only licence among them.
 
 | Component | Licence | Copyright / origin |
 |---|---|---|
+| embassy-net-wiznet 0.3.0 with fixes, from the branch `embassy-net-wiznet-0.3.0-w5500` of [SamuelBagattin/embassy](https://github.com/SamuelBagattin/embassy), a fork of Embassy, fetched by Cargo at a pinned revision ([docs/w5500-driver.md](docs/w5500-driver.md)) | MIT OR Apache-2.0 | Embassy project contributors; the fork's own commits by its maintainer, under the same licences |
 | [rs-matter](https://github.com/project-chip/rs-matter) 0.5.1 (and rs-matter-cert, which carries the CSA's public CD signing keys) | Apache-2.0 | Project CHIP Authors |
 | [openthread](https://github.com/esp-rs/openthread) 0.5.0 (Rust crate) | MIT OR Apache-2.0 | esp-rs |
 | OpenThread C library, built from source by the crate | BSD-3-Clause | The OpenThread Authors |
@@ -73,6 +65,7 @@ A firmware image statically links the components above. Whoever distributes one 
 - the copyright and permission notices of every MIT-licensed crate linked in (Embassy,
   trouble, picoserve, esp-hal, defmt and their transitive dependencies; a tool such as
   `cargo-about` can collect them);
-- this file, since the image embeds the PAA certificates.
+- this file, since the image embeds the PAA certificates;
+- Embassy's `NOTICE.md`, for embassy-net-wiznet and the other Embassy crates.
 
 This repository does not distribute firmware images.

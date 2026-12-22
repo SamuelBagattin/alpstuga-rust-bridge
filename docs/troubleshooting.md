@@ -74,8 +74,8 @@ follows within about 12 s, without a reboot.
 
 **The link is 10 Mbit/s half duplex.** It should be 100 full (`eth: link UP, 100
 Mbit/s Full duplex`). Left to its configuration pins, the W5500 negotiated badly on the
-development network; the vendored driver now resets the PHY to auto-negotiation by
-register. If you still see 10 half, try another switch port or cable.
+development network; the driver now resets the PHY to auto-negotiation by register
+([the W5500 driver](w5500-driver.md)). If you still see 10 half, try another switch port or cable.
 
 **No global IPv6 address after a boot without the cable.** The bridge sends three
 Router Solicitations after each link-up (2 s after it, then every 4 s) and stops as soon

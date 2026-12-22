@@ -73,11 +73,12 @@ nothing is dropped after 5 s. Pulling the cable out and back in is logged (link 
 and up, with how long each lasted) and the lease comes back without a reboot; a boot
 without cable waits at most 10 s for the link, then carries on.
 
-The W5500 driver is a patched copy of embassy-net-wiznet 0.3.0 in `vendor/`: bounded
-waits, an RX path that drains the chip, PHY auto-negotiation by register (the chip came
-up at 10 Mbit/s half duplex without it) and socket commands that wait for the chip. The
-list, with the fixes backported from embassy's main branch, is in
-[vendor/embassy-net-wiznet/PATCHES.md](../vendor/embassy-net-wiznet/PATCHES.md).
+The W5500 driver is embassy-net-wiznet 0.3.0 with fixes: bounded waits, an RX path that
+drains the chip, PHY auto-negotiation by register (the chip came up at 10 Mbit/s half
+duplex without it) and socket commands that wait for the chip. During R1–R6 it was a
+patched copy inside the repository; since R7 it is a branch of an Embassy fork, pinned
+by revision. The list of changes, with the fixes taken from embassy's main branch, is
+in [w5500-driver.md](w5500-driver.md).
 
 ## What stage R2 adds
 

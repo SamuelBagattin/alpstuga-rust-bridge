@@ -401,8 +401,8 @@ alpstuga-rust-bridge/
 ├── paa/           the 74 production PAA certificates of the CSA's DCL (DER), compiled in
 ├── tools/         console.py (serial console, secret redaction), demo.sh,
 │                  fetch_paa_dcl.py (rebuilds paa/)
-├── vendor/        embassy-net-wiznet 0.3.0, patched (see its PATCHES.md)
-├── docs/          architecture, troubleshooting, demo, Home Assistant, development log,
+├── docs/          architecture, troubleshooting, demo, Home Assistant, the W5500 driver,
+│                  development log,
 │                  backup/restore, PLAN.md (stages R1–R7 with exit criteria and results)
 └── partitions.csv flash layout
 ```
@@ -451,9 +451,10 @@ Unless you explicitly state otherwise, any contribution intentionally submitted 
 inclusion in the work by you, as defined in the Apache-2.0 license, shall be dual
 licensed as above, without any additional terms or conditions.
 
-Third-party code and data in this repository (the vendored `embassy-net-wiznet`, the
-PAA certificates, connectedhomeip test material) and the licences of the main
-dependencies are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). A compiled
+Third-party data in this repository (the PAA certificates, connectedhomeip test
+material) and the licences of the main dependencies, among them the
+[fork of embassy-net-wiznet](docs/w5500-driver.md) the firmware builds on, are listed in
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). A compiled
 firmware image also contains OpenThread, mbedTLS and Espressif's radio libraries: whoever
 distributes one must carry their notices too.
 

@@ -4,6 +4,10 @@
 # - `core`: host tests and clippy of `core/` (pure no_std logic) on stable Rust;
 # - `firmware`: builds the ESP32-S3 firmware with Espressif's Xtensa toolchain, installed
 #   by espup at the versions the README pins.
+#
+# Builds are --locked. The W5500 driver is a git dependency (a branch of an Embassy fork,
+# pinned by revision in firmware/Cargo.toml and Cargo.lock), so both jobs fetch it from
+# GitHub along with the crates.io dependencies.
 name: ci
 
 on:
